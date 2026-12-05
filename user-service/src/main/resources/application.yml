@@ -16,6 +16,10 @@ spring:
         format_sql: true
 
   data:
+    rest:
+      # Only repositories marked @RepositoryRestResource become web endpoints (none are).
+      # The default publishes every repository, which let any logged-in user edit any record.
+      detection-strategy: annotated
     redis:
       host: redis
       port: 6379

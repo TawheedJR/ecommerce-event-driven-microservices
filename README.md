@@ -104,6 +104,7 @@ Compared with the team repository at the end of the course:
 - **Listing other users.** Any logged-in user could list or search all users, including emails and phones. Those endpoints and the top-buyers report are now admin-only.
 - **Hardcoded secrets.** The JWT signing key and every database and broker password were written into the source, `application.yml`, docker-compose and the Kubernetes files. They now come from `.env` or Kubernetes secrets.
 - **Kubernetes Redis.** In Kubernetes, Redis ran without a password while the services sent one. Redis now requires the same password the services use.
+- **Automatic repository endpoints.** Every service includes Spring Data REST, which by default publishes each database repository as a web endpoint (`/users`, `/orders`, ...). Through `/users`, any logged-in customer could list all users, give themselves the ADMIN role, and delete other accounts, which went around every check in the controllers. Repositories are now published only when marked with `@RepositoryRestResource`, and none are.
 - **Duplicate JWT filter.** The user service's JWT filter was registered twice: inside Spring Security and again as a plain servlet filter. It now runs only inside Spring Security.
 
 **Correctness**
