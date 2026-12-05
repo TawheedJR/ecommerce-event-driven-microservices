@@ -7,14 +7,10 @@ data:
   SPRING_DATASOURCE_URL: jdbc:postgresql://shipping-postgres:5432/amazondb-shipments
   SPRING_DATASOURCE_USERNAME: postgres
   SPRING_JPA_HIBERNATE_DDL_AUTO: update
-  SPRING_DATA_MONGODB_URI: mongodb://root:rootpass@mongo:27017/amazonmongo?authSource=admin
-  SPRING_MONGODB_URI: mongodb://root:rootpass@mongo:27017/amazonmongo?authSource=admin
   SPRING_DATA_REDIS_HOST: redis
   SPRING_DATA_REDIS_PORT: "6379"
-  SPRING_DATA_REDIS_PASSWORD: redispass
   SPRING_RABBITMQ_HOST: rabbitmq
   SPRING_RABBITMQ_PORT: "5672"
-  SPRING_RABBITMQ_USERNAME: guest
   SPRING_CASSANDRA_CONTACT_POINTS: cassandra
   SPRING_CASSANDRA_PORT: "9042"
   SPRING_CASSANDRA_LOCAL_DATACENTER: datacenter1

@@ -6,14 +6,10 @@ metadata:
 data:
   SPRING_DATASOURCE_URL: jdbc:postgresql://order-postgres:5432/amazondb-orders
   SPRING_DATASOURCE_USERNAME: postgres
-  SPRING_DATA_MONGODB_URI: mongodb://root:rootpass@mongo:27017/amazonmongo?authSource=admin
-  SPRING_MONGODB_URI: mongodb://root:rootpass@mongo:27017/amazonmongo?authSource=admin
   SPRING_NEO4J_URI: bolt://neo4j:7687
   SPRING_NEO4J_AUTHENTICATION_USERNAME: neo4j
-  SPRING_NEO4J_AUTHENTICATION_PASSWORD: password
   SPRING_DATA_REDIS_HOST: redis
   SPRING_DATA_REDIS_PORT: "6379"
-  SPRING_DATA_REDIS_PASSWORD: redispass
   SPRING_RABBITMQ_HOST: rabbitmq
   FEIGN_USER_SERVICE_URL: http://user-service:8080
   FEIGN_PRODUCT_SERVICE_URL: http://product-service:8080

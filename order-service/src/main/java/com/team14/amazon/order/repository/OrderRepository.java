@@ -138,6 +138,14 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     """, nativeQuery = true)
     long getDeliveredOrderCountForUser(@Param("userId") Long userId);
 
+    // Batch version for user-service: one query for many users instead of one call per user
+    @Query(value = """
+    SELECT user_id, COUNT(*) FROM orders
+    WHERE status = 'DELIVERED' AND user_id IN (:userIds)
+    GROUP BY user_id
+    """, nativeQuery = true)
+    List<Object[]> getDeliveredOrderCountsForUsers(@Param("userIds") java.util.Collection<Long> userIds);
+
     // ── S2-F3: product sales aggregate ───────────────────────────────────────────
     @Query(value = """
     SELECT COALESCE(SUM(oi.quantity), 0)                             AS total_units_sold,

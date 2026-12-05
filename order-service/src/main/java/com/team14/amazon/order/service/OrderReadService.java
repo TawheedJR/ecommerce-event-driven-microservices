@@ -61,6 +61,22 @@ public class OrderReadService {
         }
     }
 
+    // ── POST /api/orders/users/delivered-counts ──────────────────────────────
+    // Users with no delivered orders are returned with 0, so every requested id has an entry.
+    public java.util.Map<Long, Long> getDeliveredOrderCounts(java.util.List<Long> userIds) {
+        java.util.Map<Long, Long> counts = new java.util.HashMap<>();
+        if (userIds == null || userIds.isEmpty()) {
+            return counts;
+        }
+        for (Long id : userIds) {
+            counts.put(id, 0L);
+        }
+        for (Object[] row : orderRepository.getDeliveredOrderCountsForUsers(userIds)) {
+            counts.put(((Number) row[0]).longValue(), ((Number) row[1]).longValue());
+        }
+        return counts;
+    }
+
     // ── GET /api/orders/user/{userId}/count ──────────────────────────────────
     public long getTotalOrderCount(Long userId) {
         MDC.put("userId", userId.toString());

@@ -54,3 +54,6 @@ M3_description_sections/
 GEMINI.md
 git_constraints.txt
 
+
+# Course grader output
+.grader-cache/

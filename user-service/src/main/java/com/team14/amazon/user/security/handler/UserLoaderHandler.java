@@ -23,6 +23,12 @@ public class UserLoaderHandler extends AuthHandler {
             return;
         }
 
+        // A deactivated account's tokens stop working here too, not only at login
+        if (user.getStatus() == com.team14.amazon.user.model.UserStatus.DEACTIVATED) {
+            ctx.setError(403, "Account is deactivated");
+            return;
+        }
+
         ctx.setUser(user);
         next(ctx);
     }

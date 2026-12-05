@@ -7,10 +7,13 @@ import com.team14.amazon.contracts.dto.OrderSummaryDTO;
 import com.team14.amazon.contracts.dto.ProductSalesAggregateDTO;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
+import java.util.Map;
 
 @FeignClient(name = "order-service", url = "${feign.order-service.url}")
 public interface OrderServiceClient {
@@ -36,6 +39,10 @@ public interface OrderServiceClient {
 
     @GetMapping("/api/orders/user/{userId}/count")
     long getTotalOrderCount(@PathVariable("userId") Long userId);
+
+    // Delivered-order count for many users in one call; every requested id is in the result
+    @PostMapping("/api/orders/users/delivered-counts")
+    Map<Long, Long> getDeliveredOrderCounts(@RequestBody List<Long> userIds);
 
     @GetMapping("/api/orders/product/{productId}/sales")
     ProductSalesAggregateDTO getProductSales(

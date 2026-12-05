@@ -24,6 +24,10 @@ spec:
                 name: billing-service-configmap
             - secretRef:
                 name: billing-postgres-secret
+            - secretRef:
+                name: mongo-secret
+            - secretRef:
+                name: app-credentials
           env:
             - name: JWT_SECRET
               valueFrom:

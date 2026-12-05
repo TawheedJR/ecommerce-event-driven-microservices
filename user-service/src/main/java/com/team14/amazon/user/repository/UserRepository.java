@@ -25,4 +25,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
       AND (:role IS NULL OR CAST(u.role AS VARCHAR) = :role)
 """, nativeQuery = true)
 List<User> searchUsers(@Param("name") String name,@Param("email") String email,@Param("role") String role);
+
+    @Query(value = "SELECT * FROM users u WHERE u.preferences ->> 'language' = :lang", nativeQuery = true)
+    List<User> findByPreferredLanguage(@Param("lang") String lang);
 }

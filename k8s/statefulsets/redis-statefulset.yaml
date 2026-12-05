@@ -17,6 +17,14 @@ spec:
       containers:
       - name: redis
         image: redis:7.2
+        # The services connect with a password, so Redis must require one
+        args: ["--requirepass", "$(REDIS_PASSWORD)"]
+        env:
+        - name: REDIS_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: app-credentials
+              key: REDIS_PASSWORD
         ports:
         - containerPort: 6379
         volumeMounts:

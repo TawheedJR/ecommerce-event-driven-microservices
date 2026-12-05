@@ -24,6 +24,10 @@ spec:
                 name: shipping-service-configmap
             - secretRef:
                 name: shipping-postgres-secret
+            - secretRef:
+                name: mongo-secret
+            - secretRef:
+                name: app-credentials
           env:
             - name: JWT_SECRET
               valueFrom:

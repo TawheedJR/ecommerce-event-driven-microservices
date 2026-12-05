@@ -1,5 +1,5 @@
 jwt:
-  secret: "bXlTdXBlclNlY3JldEtleUZvckpXVEF1dGhlbnRpY2F0aW9u"
+  secret: "${JWT_SECRET}"
   expiration: 86400000
 
 spring:
@@ -9,7 +9,7 @@ spring:
   datasource:
     url: jdbc:postgresql://billing-postgres:5432/amazondb-billing
     username: postgres
-    password: postgres
+    password: ${POSTGRES_PASSWORD}
 
   jpa:
     hibernate:
@@ -21,12 +21,12 @@ spring:
 
   data:
     mongodb:
-      uri: mongodb://root:rootpass@mongo:27017/amazonmongo?authSource=admin
+      uri: mongodb://${MONGO_USERNAME}:${MONGO_PASSWORD}@mongo:27017/amazonmongo?authSource=admin
 
     redis:
       host: redis
       port: 6379
-      password: redispass
+      password: ${REDIS_PASSWORD}
 
   cache:
     type: redis
@@ -34,8 +34,8 @@ spring:
   rabbitmq:
     host: rabbitmq
     port: 5672
-    username: guest
-    password: guest
+    username: ${RABBITMQ_USERNAME}
+    password: ${RABBITMQ_PASSWORD}
     # M3 S5-EVENTS: do not requeue rejected deliveries forever; retry then dead-letter per topology.
     listener:
       simple:

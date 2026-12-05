@@ -5,7 +5,7 @@ spring:
   datasource:
     url: jdbc:postgresql://product-postgres:5432/amazondb-products
     username: postgres
-    password: postgres
+    password: ${POSTGRES_PASSWORD}
 
   jpa:
     hibernate:
@@ -17,13 +17,13 @@ spring:
 
   data:
     mongodb:
-      uri: ${SPRING_MONGODB_URI:${SPRING_DATA_MONGODB_URI:mongodb://root:rootpass@mongo:27017/amazonmongo?authSource=admin}}
+      uri: ${SPRING_MONGODB_URI:${SPRING_DATA_MONGODB_URI:mongodb://${MONGO_USERNAME}:${MONGO_PASSWORD}@mongo:27017/amazonmongo?authSource=admin}}
 
 
     redis:
       host: redis
       port: 6379
-      password: redispass
+      password: ${REDIS_PASSWORD}
 
   elasticsearch:
     uris: http://elasticsearch:9200
@@ -34,8 +34,8 @@ spring:
   rabbitmq:
     host: rabbitmq
     port: 5672
-    username: guest
-    password: guest
+    username: ${RABBITMQ_USERNAME}
+    password: ${RABBITMQ_PASSWORD}
     listener:
       simple:
         acknowledge-mode: auto
@@ -58,7 +58,7 @@ feign:
     url: http://billing-service:8080
 
 jwt:
-  secret: "bXlTdXBlclNlY3JldEtleUZvckpXVEF1dGhlbnRpY2F0aW9u"
+  secret: "${JWT_SECRET}"
   expiration: 86400000
 
 server:
@@ -79,4 +79,4 @@ management:
   prometheus:
     metrics:
       export:
-        enabled: true
+        enabled: true

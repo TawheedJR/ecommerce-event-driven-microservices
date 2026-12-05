@@ -6,11 +6,8 @@ metadata:
 data:
   SPRING_DATASOURCE_URL: jdbc:postgresql://user-postgres:5432/amazondb-users
   SPRING_DATASOURCE_USERNAME: postgres
-  SPRING_DATA_MONGODB_URI: mongodb://root:rootpass@mongo:27017/amazonmongo?authSource=admin
-  SPRING_MONGODB_URI: mongodb://root:rootpass@mongo:27017/amazonmongo?authSource=admin
   SPRING_DATA_REDIS_HOST: redis
   SPRING_DATA_REDIS_PORT: "6379"
-  SPRING_DATA_REDIS_PASSWORD: redispass
   SPRING_RABBITMQ_HOST: rabbitmq
   FEIGN_ORDER_SERVICE_URL: http://order-service:8080
   FEIGN_BILLING_SERVICE_URL: http://billing-service:8080

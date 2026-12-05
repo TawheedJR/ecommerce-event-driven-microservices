@@ -24,6 +24,10 @@ spec:
                 name: user-service-configmap
             - secretRef:
                 name: user-postgres-secret
+            - secretRef:
+                name: mongo-secret
+            - secretRef:
+                name: app-credentials
           env:
             - name: JWT_SECRET
               valueFrom:

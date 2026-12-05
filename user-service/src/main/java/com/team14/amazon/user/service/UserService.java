@@ -157,6 +157,11 @@ public class UserService {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid credentials");
         }
 
+        // Deactivated accounts cannot log in (checked after the password, so it reveals nothing to a guesser)
+        if (user.getStatus() == UserStatus.DEACTIVATED) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Account is deactivated");
+        }
+
         // c) Log LOGGED_IN event to MongoDB via Observer
         Map<String, Object> eventPayload = new HashMap<>();
         eventPayload.put("userId", user.getId());
@@ -188,11 +193,12 @@ public class UserService {
         if (userRepository.findByEmail(user.getEmail()).isPresent()) {
             throw new IllegalArgumentException("Email is already in use.");
         }
-        if (userRepository.findByPhone(user.getPhone()).isPresent()) {
+        if (!isBlank(user.getPhone()) && userRepository.findByPhone(user.getPhone()).isPresent()) {
             throw new IllegalArgumentException("Phone number is already in use.");
         }
 
-        // Default role on registration: CUSTOMER
+        // Default role and status on creation: CUSTOMER, ACTIVE
+        user.setStatus(UserStatus.ACTIVE);
         user.setRole(UserRole.CUSTOMER);
 
         user.setPassword(passwordEncoder.encode(user.getPassword()));
@@ -237,7 +243,8 @@ public class UserService {
                 throw new IllegalArgumentException("Email is already in use.");
             }
 
-            if (!existingUser.getPhone().equals(updatedUser.getPhone()) &&
+            if (!isBlank(updatedUser.getPhone()) &&
+                    !Objects.equals(existingUser.getPhone(), updatedUser.getPhone()) &&
                     userRepository.findByPhone(updatedUser.getPhone()).isPresent()) {
                 throw new IllegalArgumentException("Phone number is already in use.");
             }
@@ -245,8 +252,9 @@ public class UserService {
             existingUser.setName(updatedUser.getName());
             existingUser.setEmail(updatedUser.getEmail());
             existingUser.setPhone(updatedUser.getPhone());
-            existingUser.setRole(updatedUser.getRole());
-            existingUser.setStatus(updatedUser.getStatus());
+            // Role and status are deliberately not copied from the request body: a user could
+            // otherwise make themselves ADMIN or undo a deactivation. They change only through
+            // PUT /api/users/{id}/role (admin only) and PUT /api/users/{id}/deactivate.
 
             existingUser.setPreferences(updatedUser.getPreferences());
 
@@ -448,25 +456,32 @@ public class UserService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Language cannot be blank");
         }
         
-        // M3: Filter by language locally, then check order count via Feign
-        List<User> matchingUsers = userRepository.findAll().stream()
-                .filter(u -> u.getPreferences() != null && lang.equals(u.getPreferences().get("language")))
-                .toList();
+        if (minOrders == null || minOrders < 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "minOrders must be 0 or more");
+        }
 
+        // Filter by language in the database instead of loading every user
+        List<User> matchingUsers = userRepository.findByPreferredLanguage(lang.trim());
+        if (minOrders == 0 || matchingUsers.isEmpty()) {
+            return matchingUsers;   // every user has at least 0 orders: no need to ask order-service
+        }
+
+        // M3: one Feign call for all candidates instead of one call per user
+        Map<Long, Long> delivered;
+        try {
+            delivered = orderServiceClient.getDeliveredOrderCounts(
+                    matchingUsers.stream().map(User::getId).toList());
+        } catch (feign.FeignException e) {
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Order service temporarily unavailable");
+        }
         return matchingUsers.stream()
-                .filter(u -> {
-                    try {
-                        return orderServiceClient.getTotalOrderCount(u.getId()) >= minOrders;
-                    } catch (feign.FeignException e) {
-                        return false; // Skip user if order service is down
-                    }
-                })
+                .filter(u -> delivered.getOrDefault(u.getId(), 0L) >= minOrders)
                 .collect(Collectors.toList());
     }
 
     public UserOrderSummaryDTO getUserOrderSummary(Long id) {
         User user = userRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
 
         try {
             // M3: Replace cross-service SQL JOIN with Feign call
@@ -499,7 +514,7 @@ public class UserService {
     public User updateUserPreferences(Long id, Map<String, Object> newPreferences) {
 
         User user = userRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
 
         if (user.getPreferences() == null) {
             user.setPreferences(new HashMap<>());

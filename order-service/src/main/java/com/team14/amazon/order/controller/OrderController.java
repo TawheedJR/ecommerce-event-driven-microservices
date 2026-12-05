@@ -235,6 +235,13 @@ public class OrderController {
         return ResponseEntity.ok(orderReadService.getActiveOrderCount(userId));
     }
 
+    @PostMapping("/users/delivered-counts")
+    public ResponseEntity<Map<Long, Long>> getDeliveredOrderCounts(@RequestBody List<Long> userIds) {
+        log.info("Received POST /api/orders/users/delivered-counts for {} users",
+                userIds == null ? 0 : userIds.size());
+        return ResponseEntity.ok(orderReadService.getDeliveredOrderCounts(userIds));
+    }
+
     @GetMapping("/user/{userId}/count")
     public ResponseEntity<Long> getTotalOrderCount(@PathVariable Long userId) {
         log.info("Received GET /api/orders/user/{}/count", userId);

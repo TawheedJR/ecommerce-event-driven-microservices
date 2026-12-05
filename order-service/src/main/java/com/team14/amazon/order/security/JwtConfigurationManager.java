@@ -22,8 +22,7 @@ public final class JwtConfigurationManager {
     private final String algorithm;
 
     private JwtConfigurationManager() {
-        this.secret      = getEnvOrDefault("JWT_SECRET",
-                "bXlTdXBlclNlY3JldEtleUZvckpXVEF1dGhlbnRpY2F0aW9u");
+        this.secret      = requireEnv("JWT_SECRET");
         this.expirationMs = Long.parseLong(
                 getEnvOrDefault("JWT_EXPIRATION_MS", "86400000")); // 24 h
         this.algorithm   = getEnvOrDefault("JWT_ALGORITHM", "HS256");
@@ -40,5 +39,14 @@ public final class JwtConfigurationManager {
     private static String getEnvOrDefault(String key, String defaultValue) {
         String v = System.getenv(key);
         return (v != null && !v.isBlank()) ? v : defaultValue;
+    }
+
+    // No fallback on purpose: a default signing key in the source would let anyone forge tokens.
+    private static String requireEnv(String key) {
+        String value = System.getenv(key);
+        if (value == null || value.isBlank()) {
+            throw new IllegalStateException(key + " is not set. Copy .env.example to .env and set it.");
+        }
+        return value;
     }
 }
