@@ -1,0 +1,26 @@
+name: user-service
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Build and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+      # Builds the shared contracts module first. The full-context test needs the
+      # docker-compose stack, so it stays skipped here (INTEGRATION_TESTS unset).
+      - name: Build and run the unit tests
+        run: mvn -B -pl user-service -am verify
