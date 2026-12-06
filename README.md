@@ -1,5 +1,7 @@
 # E-commerce backend: event-driven microservices
 
+[![user-service](https://github.com/TawheedJR/ecommerce-event-driven-microservices/actions/workflows/user-service.yml/badge.svg)](https://github.com/TawheedJR/ecommerce-event-driven-microservices/actions/workflows/user-service.yml)
+
 An Amazon-style shop backend split into five Spring Boot services behind an API gateway. The services keep their own data, call each other over HTTP (OpenFeign) where an answer is needed now, and publish events on RabbitMQ for everything else. An order runs as a saga: payment and shipping each report back, and a failure in either step rolls the order back.
 
 This is a fork of [yoyo12tech/14-ENGAZ-Amazon](https://github.com/yoyo12tech/14-ENGAZ-Amazon), a team project from my studies at the German University in Cairo (spring 2026). I owned the **user service**. The [fixes in this fork](#changes-in-this-fork) are listed below.
